@@ -12,6 +12,7 @@ import (
 
 	"nhooyr.io/websocket"
 
+	"github.com/rubenalejandrocalderoncorona/aicilhub/internal/discovery"
 	"github.com/rubenalejandrocalderoncorona/aicilhub/internal/model"
 	"github.com/rubenalejandrocalderoncorona/aicilhub/internal/session"
 )
@@ -41,22 +42,26 @@ func NewHandlers(mgr *session.Manager) *Handlers {
 
 func BuildMux(mgr *session.Manager) *http.ServeMux {
 	h := NewHandlers(mgr)
+	inner := http.NewServeMux()
+
+	inner.HandleFunc("GET /api/version", h.getVersion)
+	inner.HandleFunc("GET /api/sessions", h.listSessions)
+	inner.HandleFunc("GET /api/sessions/{id}", h.getSession)
+	inner.HandleFunc("POST /api/sessions", h.startSession)
+	inner.HandleFunc("DELETE /api/sessions/{id}", h.deleteSession)
+	inner.HandleFunc("GET /api/sessions/{id}/ws", h.sessionWS)
+	inner.HandleFunc("GET /api/pending", h.listPending)
+	inner.HandleFunc("POST /api/pending/{id}/approve", h.approvePending)
+	inner.HandleFunc("POST /api/pending/{id}/deny", h.denyPending)
+	inner.HandleFunc("POST /api/pending/approve-all", h.approveAllPending)
+	inner.HandleFunc("GET /api/config", h.getConfig)
+	inner.HandleFunc("PUT /api/config", h.putConfig)
+	inner.HandleFunc("POST /api/config/toggle-approve-all", h.toggleApproveAll)
+
+	// Wrap everything in a CORS middleware so OPTIONS preflights are handled
+	// before the method router sees them.
 	mux := http.NewServeMux()
-
-	mux.HandleFunc("GET /api/version", withCORS(h.getVersion))
-	mux.HandleFunc("GET /api/sessions", withCORS(h.listSessions))
-	mux.HandleFunc("GET /api/sessions/{id}", withCORS(h.getSession))
-	mux.HandleFunc("POST /api/sessions", withCORS(h.startSession))
-	mux.HandleFunc("DELETE /api/sessions/{id}", withCORS(h.deleteSession))
-	mux.HandleFunc("GET /api/sessions/{id}/ws", h.sessionWS) // no CORS wrapper — WS handles it
-	mux.HandleFunc("GET /api/pending", withCORS(h.listPending))
-	mux.HandleFunc("POST /api/pending/{id}/approve", withCORS(h.approvePending))
-	mux.HandleFunc("POST /api/pending/{id}/deny", withCORS(h.denyPending))
-	mux.HandleFunc("POST /api/pending/approve-all", withCORS(h.approveAllPending))
-	mux.HandleFunc("GET /api/config", withCORS(h.getConfig))
-	mux.HandleFunc("PUT /api/config", withCORS(h.putConfig))
-	mux.HandleFunc("POST /api/config/toggle-approve-all", withCORS(h.toggleApproveAll))
-
+	mux.Handle("/", corsMiddleware(inner))
 	return mux
 }
 
@@ -69,7 +74,17 @@ func (h *Handlers) getVersion(w http.ResponseWriter, r *http.Request) {
 // ── Sessions ───────────────────────────────────────────────────────────────
 
 func (h *Handlers) listSessions(w http.ResponseWriter, r *http.Request) {
-	jsonOK(w, h.mgr.List())
+	managed := h.mgr.List()
+	managedPIDs := h.mgr.ManagedPIDs()
+
+	// Merge in OS-discovered sessions (already-running terminals not started by hub).
+	discovered := discovery.ScanProcesses(managedPIDs)
+
+	all := append(managed, discovered...)
+	if all == nil {
+		all = []model.Session{}
+	}
+	jsonOK(w, all)
 }
 
 func (h *Handlers) getSession(w http.ResponseWriter, r *http.Request) {
@@ -325,18 +340,26 @@ func fileExists(path string) bool {
 	return err == nil
 }
 
-func withCORS(h http.HandlerFunc) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+func setCORSHeaders(w http.ResponseWriter) {
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+}
+
+// corsMiddleware handles OPTIONS preflights and adds CORS headers to all responses.
+func corsMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		setCORSHeaders(w)
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
-		h(w, r)
-	}
+		next.ServeHTTP(w, r)
+	})
 }
+
+// withCORS kept for reference — now unused, middleware handles it.
+func withCORS(h http.HandlerFunc) http.HandlerFunc { return h }
 
 func jsonOK(w http.ResponseWriter, v any) {
 	w.Header().Set("Content-Type", "application/json")
@@ -349,4 +372,4 @@ func errJSON(w http.ResponseWriter, msg string, status int) {
 	json.NewEncoder(w).Encode(map[string]string{"error": msg})
 }
 
-var _ = model.Version // ensure model import is used
+var _ = model.Version // keep model import used

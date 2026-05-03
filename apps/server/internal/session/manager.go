@@ -151,7 +151,7 @@ func (s *Session) Kill() {
 	}
 }
 
-// List returns a snapshot of all sessions.
+// List returns a snapshot of all managed sessions.
 func (m *Manager) List() []model.Session {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
@@ -163,6 +163,18 @@ func (m *Manager) List() []model.Session {
 	}
 	return out
 }
+
+// ManagedPIDs returns the set of PIDs already tracked by this manager.
+func (m *Manager) ManagedPIDs() map[int]bool {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	out := make(map[int]bool, len(m.sessions))
+	for _, s := range m.sessions {
+		out[s.PID] = true
+	}
+	return out
+}
+
 
 // Get returns a session by ID.
 func (m *Manager) Get(id string) (*Session, bool) {

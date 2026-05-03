@@ -29,6 +29,14 @@ let nodeBin: URL = {
 var serverProcess: Process?
 var webProcess: Process?
 
+func killPort(_ port: Int) {
+    let task = Process()
+    task.executableURL = URL(fileURLWithPath: "/bin/sh")
+    task.arguments = ["-c", "lsof -ti tcp:\(port) | xargs kill -9 2>/dev/null; true"]
+    try? task.run()
+    task.waitUntilExit()
+}
+
 func startProcess(_ bin: URL, args: [String] = [], env: [String: String] = [:], cwd: URL? = nil) -> Process {
     let p = Process()
     p.executableURL = bin
@@ -68,7 +76,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     var webView: WKWebView!
     var winDelegate = WindowDelegate()
 
-    func applicationDidFinishLaunching(_ notification: Notification) {
+func applicationDidFinishLaunching(_ notification: Notification) {
+        // Kill any stale server on our ports before starting fresh ones.
+        killPort(API_PORT)
+        killPort(WEB_PORT)
+
         if FileManager.default.fileExists(atPath: serverBin.path) {
             serverProcess = startProcess(serverBin, env: ["AICILHUB_PORT": "\(API_PORT)"])
         }
