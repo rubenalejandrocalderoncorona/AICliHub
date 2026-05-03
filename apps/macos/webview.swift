@@ -10,7 +10,21 @@ let bundleRoot  = bundleMacOS.deletingLastPathComponent()  // Contents/
 
 let serverBin = bundleMacOS.appendingPathComponent("aicilhub-server")
 let webDir    = bundleRoot.appendingPathComponent("Resources/web")
-let nodeBin   = bundleMacOS.appendingPathComponent("node")
+
+// Use the bundled node if present, otherwise fall back to system node.
+let bundledNode = bundleMacOS.appendingPathComponent("node")
+let nodeBin: URL = {
+    if FileManager.default.fileExists(atPath: bundledNode.path) {
+        return bundledNode
+    }
+    // Find system node via common paths
+    for p in ["/usr/local/bin/node", "/opt/homebrew/bin/node", "/usr/bin/node"] {
+        if FileManager.default.fileExists(atPath: p) {
+            return URL(fileURLWithPath: p)
+        }
+    }
+    return bundledNode // fallback, may fail
+}()
 
 var serverProcess: Process?
 var webProcess: Process?
@@ -59,14 +73,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             serverProcess = startProcess(serverBin, env: ["AICILHUB_PORT": "\(API_PORT)"])
         }
 
-        if FileManager.default.fileExists(atPath: nodeBin.path) {
+        // Run: node node_modules/next/dist/bin/next start -p WEB_PORT
+        let nextBin = webDir.appendingPathComponent("node_modules/next/dist/bin/next")
+        if FileManager.default.fileExists(atPath: nextBin.path) {
             webProcess = startProcess(
                 nodeBin,
-                args: ["server.js"],
+                args: [nextBin.path, "start", "-p", "\(WEB_PORT)", "-H", "127.0.0.1"],
                 env: [
-                    "PORT": "\(WEB_PORT)",
-                    "HOSTNAME": "127.0.0.1",
                     "NEXT_PUBLIC_API_URL": "http://localhost:\(API_PORT)",
+                    "NODE_ENV": "production",
                 ],
                 cwd: webDir
             )

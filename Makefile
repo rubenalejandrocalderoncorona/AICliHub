@@ -32,9 +32,9 @@ web-dev:
 macos-app: server web
 	@echo "Compiling Swift launcher…"
 	@mkdir -p apps/macos/bin
-	swiftc apps/macos/webview.swift \
+	swiftc $(CURDIR)/apps/macos/webview.swift \
 	  -framework Cocoa -framework WebKit \
-	  -o $(WEBVIEW_BIN)
+	  -o $(CURDIR)/$(WEBVIEW_BIN)
 
 	@echo "Assembling $(APP_NAME).app bundle…"
 	@rm -rf "$(APP_DIR)"
@@ -43,26 +43,20 @@ macos-app: server web
 
 	@cp apps/macos/Info.plist "$(APP_DIR)/Contents/"
 
-	# Launcher shell script (entry point)
-	@printf '#!/usr/bin/env bash\nDIR="$$(dirname "$$0")"\n"$$DIR/aicilhub-webview" &\n' \
+	@printf '#!/usr/bin/env bash\nDIR="$$(dirname "$$0")"\nexec "$$DIR/aicilhub-webview"\n' \
 	  > "$(APP_DIR)/Contents/MacOS/aicilhub-launcher"
 	@chmod +x "$(APP_DIR)/Contents/MacOS/aicilhub-launcher"
 
-	@cp $(WEBVIEW_BIN)  "$(APP_DIR)/Contents/MacOS/aicilhub-webview"
-	@cp $(SERVER_BIN)   "$(APP_DIR)/Contents/MacOS/aicilhub-server"
+	@cp $(CURDIR)/$(WEBVIEW_BIN)  "$(APP_DIR)/Contents/MacOS/aicilhub-webview"
+	@cp $(CURDIR)/$(SERVER_BIN)   "$(APP_DIR)/Contents/MacOS/aicilhub-server"
 
-	# Bundle Next.js production build
-	@cp -r apps/web/.next             "$(APP_DIR)/Contents/Resources/web/"
-	@cp -r apps/web/node_modules      "$(APP_DIR)/Contents/Resources/web/"
-	@cp    apps/web/package.json       "$(APP_DIR)/Contents/Resources/web/"
-
-	# Bundle node binary (uses system node if not present)
-	@if command -v node >/dev/null 2>&1; then \
-	  cp "$$(command -v node)" "$(APP_DIR)/Contents/MacOS/node"; \
-	fi
+	# Bundle Next.js production build (use next dist binary, not .bin symlink)
+	@cp -r $(CURDIR)/apps/web/.next             "$(APP_DIR)/Contents/Resources/web/.next"
+	@cp -r $(CURDIR)/apps/web/node_modules      "$(APP_DIR)/Contents/Resources/web/node_modules"
+	@cp    $(CURDIR)/apps/web/package.json       "$(APP_DIR)/Contents/Resources/web/package.json"
 
 	@codesign --force --deep --sign - "$(APP_DIR)" 2>/dev/null || true
-	@echo "✓ $(APP_DIR) ready"
+	@echo "✓ $(APP_DIR) ready — run: open $(APP_DIR)"
 
 # ── Install hooks ─────────────────────────────────────────────────────────
 install:
