@@ -12,8 +12,6 @@
   }
   html,body{height:100%;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;font-size:13px}
   body{display:flex;height:100vh;overflow:hidden}
-
-  /* Sidebar */
   #sidebar{width:240px;min-width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100%;overflow:hidden}
   #sidebar-header{padding:18px 16px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
   #sidebar-header span{font-weight:700;font-size:15px;color:var(--accent);letter-spacing:-0.02em}
@@ -22,49 +20,38 @@
   .session-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
   .session-item:hover{background:var(--card)}
   .session-item.active{background:var(--card);border-left:2px solid var(--accent)}
-  .session-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
-  .dot-running{background:var(--green)}
-  .dot-waiting{background:var(--yellow)}
-  .dot-stopped{background:var(--muted)}
-  .session-name{font-weight:600;font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .session-cwd{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-  /* Main */
+  .session-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;pointer-events:none}
+  .dot-running{background:var(--green)}.dot-waiting{background:var(--yellow)}.dot-stopped{background:var(--muted)}
+  .session-name{font-weight:600;font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+  .session-cwd{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
   #main{flex:1;display:flex;flex-direction:column;overflow:hidden}
   #topbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--border);background:var(--surface);gap:12px;flex-shrink:0}
   .tab-btn{background:transparent;border:1px solid transparent;border-radius:6px;color:var(--muted);font-size:12px;font-weight:600;padding:4px 12px;cursor:pointer}
+  .tab-btn:hover{color:var(--text)}
   .tab-btn.active{background:var(--card);border-color:var(--border-hi);color:var(--text)}
   #session-info{font-size:13px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #content{flex:1;display:flex;overflow:hidden}
-
-  /* Terminal */
   #terminal-pane{flex:1;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--muted)}
-  #terminal-pane.has-session{align-items:stretch;justify-content:flex-start}
-
-  /* Right panel */
   #right{width:280px;min-width:280px;border-left:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;overflow:hidden}
-  #right-tabs{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--border)}
-  #pending-panel,#config-panel{display:flex;flex-direction:column;flex:1;overflow:hidden}
-  .panel-header{padding:10px 14px;border-bottom:1px solid var(--border);font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;display:flex;align-items:center;justify-content:space-between}
-  .badge{background:var(--yellow);color:#000;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:800;margin-left:6px}
+  .panel-header{padding:10px 14px;border-bottom:1px solid var(--border);font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+  #pending-badge{background:var(--yellow);color:#000;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:800;margin-left:6px;display:none}
   .panel-list{overflow-y:auto;flex:1}
-  .pending-item{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:7px}
-  .pending-project{font-size:10px;color:var(--accent);font-weight:700}
-  .pending-prompt{font-size:12px;color:var(--text);line-height:1.4;word-break:break-all}
+  .pending-item{padding:10px 14px;border-bottom:1px solid var(--border)}
+  .pending-project{font-size:10px;color:var(--accent);font-weight:700;margin-bottom:4px}
+  .pending-prompt{font-size:12px;color:var(--text);line-height:1.4;word-break:break-all;margin-bottom:7px}
   .pending-actions{display:flex;gap:6px}
   .btn-approve{background:transparent;border:1px solid var(--green);border-radius:5px;color:var(--green);font-size:11px;font-weight:600;padding:3px 10px;cursor:pointer}
+  .btn-approve:hover{background:var(--green);color:#000}
   .btn-deny{background:transparent;border:1px solid var(--red);border-radius:5px;color:var(--red);font-size:11px;font-weight:600;padding:3px 10px;cursor:pointer}
-  .btn-approve-all{background:transparent;border:1px solid var(--green);border-radius:5px;color:var(--green);font-size:11px;font-weight:600;padding:3px 10px;cursor:pointer}
+  .btn-deny:hover{background:var(--red);color:#fff}
+  #btn-approve-all{background:transparent;border:1px solid var(--green);border-radius:5px;color:var(--green);font-size:11px;font-weight:600;padding:3px 10px;cursor:pointer;display:none}
+  #btn-approve-all:hover{background:var(--green);color:#000}
   .empty-msg{padding:12px 14px;color:var(--muted);font-size:12px}
-
-  /* Config */
   .config-row{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:6px}
   .config-label{font-size:11px;font-weight:600;color:var(--muted)}
-  .config-value{font-size:13px;color:var(--text)}
-  .btn-toggle{border:none;border-radius:6px;font-size:12px;font-weight:600;padding:6px 14px;cursor:pointer}
-  .btn-toggle.on{background:var(--green);color:#000}
-  .btn-toggle.off{background:var(--card);border:1px solid var(--border-hi);color:var(--text)}
   input[type=range]{width:100%;accent-color:var(--accent)}
+  #btn-toggle-approve{border:none;border-radius:6px;font-size:12px;font-weight:600;padding:6px 14px;cursor:pointer}
+  #timeout-val{font-size:13px;color:var(--text)}
 </style>
 </head>
 <body>
@@ -80,15 +67,15 @@
 <div id="main">
   <div id="topbar">
     <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0">
-      <div id="main-tabs" style="display:none;gap:4px;flex-shrink:0;display:flex">
-        <button class="tab-btn active" id="tab-terminal" onclick="switchMain('terminal')">Terminal</button>
-        <button class="tab-btn" id="tab-history" onclick="switchMain('history')">History</button>
+      <div id="main-tabs" style="display:none;gap:4px;flex-shrink:0">
+        <button class="tab-btn active" id="tab-terminal">Terminal</button>
+        <button class="tab-btn" id="tab-history">History</button>
       </div>
       <div id="session-info">No session selected</div>
     </div>
     <div style="display:flex;gap:8px">
-      <button class="tab-btn active" id="tab-pending" onclick="switchRight('pending')">Pending</button>
-      <button class="tab-btn" id="tab-config" onclick="switchRight('config')">Config</button>
+      <button class="tab-btn active" id="tab-pending">Pending</button>
+      <button class="tab-btn" id="tab-config">Config</button>
     </div>
   </div>
   <div id="content">
@@ -100,254 +87,293 @@
 </div>
 
 <div id="right">
-  <div id="right-tabs" style="display:none"></div>
-  <div id="pending-panel">
+  <div id="pending-panel" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
     <div class="panel-header">
-      <span>Pending <span id="pending-badge" class="badge" style="display:none"></span></span>
-      <button class="btn-approve-all" id="btn-approve-all" style="display:none" onclick="approveAll()">Approve All</button>
+      <span>Pending<span id="pending-badge"></span></span>
+      <button id="btn-approve-all">Approve All</button>
     </div>
     <div class="panel-list" id="pending-list"><p class="empty-msg">Nothing waiting</p></div>
   </div>
-  <div id="config-panel" style="display:none">
+  <div id="config-panel" style="display:none;flex-direction:column;flex:1;overflow:hidden">
     <div class="panel-header"><span>Config</span></div>
-    <div class="panel-list" id="config-content"></div>
+    <div class="panel-list">
+      <div class="config-row">
+        <div class="config-label">Hook Timeout</div>
+        <input type="range" id="timeout-slider" min="10" max="600" value="300"/>
+        <div id="timeout-val">300s</div>
+      </div>
+      <div class="config-row">
+        <div class="config-label">Auto-Approve All</div>
+        <button id="btn-toggle-approve" style="background:var(--card);border:1px solid var(--border-hi);color:var(--text)">OFF — enable</button>
+      </div>
+    </div>
   </div>
 </div>
 
 <script>
+'use strict';
 const API = 'http://localhost:8766';
 let sessions = [], pending = [], config = {hookTimeoutSeconds:300, approveAllActive:false};
 let selectedId = null, mainTab = 'terminal', rightTab = 'pending';
-let term = null, ws = null;
+let ws = null;
 
-// ── Fetch helpers ─────────────────────────────────────────────────────────────
-
+// ── API ───────────────────────────────────────────────────────────────────────
 async function get(path) {
   const r = await fetch(API + path);
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }
-
-async function post(path) {
-  const r = await fetch(API + path, {method:'POST'});
-  return r;
+async function post(path, body) {
+  const opts = {method:'POST'};
+  if (body) { opts.headers={'Content-Type':'application/json'}; opts.body=JSON.stringify(body); }
+  return fetch(API + path, opts);
 }
 
-// ── Polling ───────────────────────────────────────────────────────────────────
-
+// ── Poll ──────────────────────────────────────────────────────────────────────
 async function poll() {
   try {
-    const [s, p, c] = await Promise.all([
-      get('/api/sessions'),
-      get('/api/pending'),
-      get('/api/config'),
-    ]);
+    const [s, p, c] = await Promise.all([get('/api/sessions'), get('/api/pending'), get('/api/config')]);
     sessions = s; pending = p; config = c;
-    renderSidebar();
-    renderPending();
-    renderConfig();
-  } catch(e) { /* server may not be ready yet */ }
+    renderSidebar(); renderPending(); renderConfig();
+  } catch(e) {}
 }
-
 setInterval(poll, 2500);
 poll();
 
 // ── Sidebar ───────────────────────────────────────────────────────────────────
-
 function renderSidebar() {
   const el = document.getElementById('session-list');
-  if (!sessions.length) { el.innerHTML = '<p class="empty-msg">No active sessions.<br>Click + to start one.</p>'; return; }
-  el.innerHTML = sessions.map(s => `
-    <div class="session-item${s.id===selectedId?' active':''}" onclick="selectSession('${s.id}')">
-      <div class="session-dot dot-${s.status}"></div>
-      <div style="min-width:0">
-        <div class="session-name">${esc(s.project)}</div>
-        <div class="session-cwd">${esc(s.cwd)}</div>
-      </div>
-    </div>`).join('');
-}
-
-function selectSession(id) {
-  selectedId = id;
-  renderSidebar();
-  renderTopbar();
-  renderContent();
-}
-
-// ── Topbar ────────────────────────────────────────────────────────────────────
-
-function renderTopbar() {
-  const s = sessions.find(x=>x.id===selectedId);
-  const tabs = document.getElementById('main-tabs');
-  const info = document.getElementById('session-info');
-  if (s) {
-    tabs.style.display = 'flex';
-    info.innerHTML = `<span style="color:var(--text);font-weight:600">${esc(s.project)}</span><span style="margin:0 8px">·</span><span style="overflow:hidden;text-overflow:ellipsis">${esc(s.cwd)}</span>`;
-  } else {
-    tabs.style.display = 'none';
-    info.textContent = 'No session selected';
-  }
-}
-
-function switchMain(tab) {
-  mainTab = tab;
-  document.getElementById('tab-terminal').className = 'tab-btn' + (tab==='terminal'?' active':'');
-  document.getElementById('tab-history').className = 'tab-btn' + (tab==='history'?' active':'');
-  renderContent();
-}
-
-function switchRight(tab) {
-  rightTab = tab;
-  document.getElementById('tab-pending').className = 'tab-btn' + (tab==='pending'?' active':'');
-  document.getElementById('tab-config').className = 'tab-btn' + (tab==='config'?' active':'');
-  document.getElementById('pending-panel').style.display = tab==='pending'?'flex':'none';
-  document.getElementById('config-panel').style.display = tab==='config'?'flex':'none';
-}
-
-// ── Content ───────────────────────────────────────────────────────────────────
-
-function renderContent() {
-  const pane = document.getElementById('terminal-pane');
-  const s = sessions.find(x=>x.id===selectedId);
-  if (!s) {
-    pane.innerHTML = '<span style="font-size:40px">⬡</span><p style="font-size:14px">Select a session or start a new one</p>';
-    pane.className = 'terminal-pane';
-    if (ws) { ws.close(); ws = null; }
+  if (!sessions.length) {
+    el.innerHTML = '<p class="empty-msg">No active sessions.<br>Click + to start one.</p>';
     return;
   }
-  if (mainTab === 'terminal') {
-    renderTerminal(s);
-  } else {
-    renderHistory(s);
-  }
-}
-
-function renderTerminal(s) {
-  const pane = document.getElementById('terminal-pane');
-  if (pane.dataset.sessionId === s.id) return; // already showing
-  pane.dataset.sessionId = s.id;
-  pane.innerHTML = '<div id="xterm-container" style="width:100%;height:100%"></div>';
-  if (ws) ws.close();
-  // Connect WebSocket
-  ws = new WebSocket(`ws://localhost:8766/api/sessions/${s.id}/ws`);
-  ws.binaryType = 'arraybuffer';
-  const dec = new TextDecoder();
-  const container = document.getElementById('xterm-container');
-  ws.onmessage = e => {
-    const text = typeof e.data === 'string' ? e.data : dec.decode(e.data);
-    container.textContent += text;
-    container.scrollTop = container.scrollHeight;
-  };
-  container.style.cssText = 'padding:12px;font-family:monospace;font-size:13px;color:var(--text);overflow-y:auto;white-space:pre-wrap;word-break:break-all;background:var(--bg)';
-}
-
-function renderHistory(s) {
-  const pane = document.getElementById('terminal-pane');
-  pane.dataset.sessionId = '';
-  pane.innerHTML = `<div style="padding:16px;width:100%;overflow-y:auto"><p style="color:var(--muted)">Loading history for ${esc(s.project)}...</p></div>`;
-  get(`/api/mem/summaries?project=${encodeURIComponent(s.project)}&limit=20`)
-    .then(data => {
-      if (!data.items || !data.items.length) {
-        pane.innerHTML = `<div style="padding:16px"><p style="color:var(--muted)">No history found for ${esc(s.project)}</p></div>`;
-        return;
-      }
-      pane.innerHTML = `<div style="padding:16px;overflow-y:auto;width:100%">${data.items.map(item=>`
-        <div style="margin-bottom:16px;padding:12px;background:var(--card);border-radius:8px;border:1px solid var(--border)">
-          <div style="font-size:11px;color:var(--muted);margin-bottom:6px">${esc(item.created_at||'')}</div>
-          <div style="font-weight:600;margin-bottom:4px">${esc(item.request||'')}</div>
-          ${item.completed?`<div style="color:var(--muted);font-size:12px">${esc(item.completed)}</div>`:''}
-        </div>`).join('')}</div>`;
-    }).catch(()=>{
-      pane.innerHTML = `<div style="padding:16px"><p style="color:var(--muted)">History unavailable</p></div>`;
-    });
+  el.innerHTML = sessions.map(s =>
+    `<div class="session-item${s.id===selectedId?' active':''}" data-id="${esc(s.id)}">` +
+    `<div class="session-dot dot-${s.status}"></div>` +
+    `<div style="min-width:0"><div class="session-name">${esc(s.project)}</div>` +
+    `<div class="session-cwd">${esc(s.cwd)}</div></div></div>`
+  ).join('');
 }
 
 // ── Pending ───────────────────────────────────────────────────────────────────
-
 function renderPending() {
   const badge = document.getElementById('pending-badge');
   const approveAllBtn = document.getElementById('btn-approve-all');
   const list = document.getElementById('pending-list');
+  const tabBtn = document.getElementById('tab-pending');
 
-  if (pending.length > 0) {
-    badge.textContent = pending.length;
-    badge.style.display = 'inline';
-  } else {
-    badge.style.display = 'none';
-  }
+  badge.textContent = pending.length > 0 ? pending.length : '';
+  badge.style.display = pending.length > 0 ? 'inline' : 'none';
   approveAllBtn.style.display = pending.length > 1 ? 'inline' : 'none';
-
-  // Update tab button badge
-  document.getElementById('tab-pending').innerHTML =
-    `Pending${pending.length>0?` <span style="background:var(--yellow);color:#000;border-radius:999px;padding:0 5px;font-size:10px;font-weight:800">${pending.length}</span>`:''}`;
+  tabBtn.textContent = pending.length > 0 ? `Pending (${pending.length})` : 'Pending';
 
   if (!pending.length) {
     list.innerHTML = '<p class="empty-msg">Nothing waiting</p>';
     return;
   }
-  list.innerHTML = pending.map(p => `
-    <div class="pending-item">
-      ${p.session_id ? `<div class="pending-project">${esc(p.session_id)}</div>` : ''}
-      <div class="pending-prompt"><span style="color:var(--yellow)">⚠ </span>${esc(p.prompt)}</div>
-      <div class="pending-actions">
-        <button class="btn-approve" onclick="approve('${esc(p.id)}')">Approve</button>
-        <button class="btn-deny" onclick="deny('${esc(p.id)}')">Deny</button>
-      </div>
-    </div>`).join('');
-}
-
-async function approve(id) {
-  await post(`/api/pending/${id}/approve`);
-  await poll();
-}
-
-async function deny(id) {
-  await post(`/api/pending/${id}/deny`);
-  await poll();
-}
-
-async function approveAll() {
-  await post('/api/pending/approve-all');
-  await poll();
+  list.innerHTML = pending.map(p =>
+    `<div class="pending-item" data-pending-id="${esc(p.id)}">` +
+    (p.session_id ? `<div class="pending-project">${esc(p.session_id)}</div>` : '') +
+    `<div class="pending-prompt">⚠ ${esc(p.prompt)}</div>` +
+    `<div class="pending-actions">` +
+    `<button class="btn-approve" data-action="approve" data-id="${esc(p.id)}">Approve</button>` +
+    `<button class="btn-deny" data-action="deny" data-id="${esc(p.id)}">Deny</button>` +
+    `</div></div>`
+  ).join('');
 }
 
 // ── Config ────────────────────────────────────────────────────────────────────
-
 function renderConfig() {
-  const el = document.getElementById('config-content');
-  el.innerHTML = `
-    <div class="config-row">
-      <div class="config-label">Hook Timeout</div>
-      <input type="range" min="10" max="600" value="${config.hookTimeoutSeconds}"
-        oninput="this.nextElementSibling.textContent=this.value+'s'"
-        onchange="saveTimeout(this.value)"/>
-      <div class="config-value">${config.hookTimeoutSeconds}s</div>
-    </div>
-    <div class="config-row">
-      <div class="config-label">Auto-Approve All</div>
-      <button class="btn-toggle ${config.approveAllActive?'on':'off'}" onclick="toggleApproveAll()">
-        ${config.approveAllActive ? 'ON — disable' : 'OFF — enable'}
-      </button>
-    </div>`;
+  const slider = document.getElementById('timeout-slider');
+  const val = document.getElementById('timeout-val');
+  const toggleBtn = document.getElementById('btn-toggle-approve');
+  slider.value = config.hookTimeoutSeconds;
+  val.textContent = config.hookTimeoutSeconds + 's';
+  if (config.approveAllActive) {
+    toggleBtn.textContent = 'ON — disable';
+    toggleBtn.style.background = 'var(--green)';
+    toggleBtn.style.color = '#000';
+    toggleBtn.style.border = 'none';
+  } else {
+    toggleBtn.textContent = 'OFF — enable';
+    toggleBtn.style.background = 'var(--card)';
+    toggleBtn.style.color = 'var(--text)';
+    toggleBtn.style.border = '1px solid var(--border-hi)';
+  }
 }
 
-async function saveTimeout(val) {
-  const r = await fetch(API+'/api/config', {
+// ── Topbar / content ──────────────────────────────────────────────────────────
+function renderTopbar() {
+  const s = sessions.find(x=>x.id===selectedId);
+  const tabs = document.getElementById('main-tabs');
+  const info = document.getElementById('session-info');
+  tabs.style.display = s ? 'flex' : 'none';
+  if (s) {
+    info.innerHTML = `<b style="color:var(--text)">${esc(s.project)}</b><span style="margin:0 8px">·</span>${esc(s.cwd)}`;
+  } else {
+    info.textContent = 'No session selected';
+  }
+}
+
+function renderContent() {
+  const pane = document.getElementById('terminal-pane');
+  const s = sessions.find(x=>x.id===selectedId);
+  if (!s) {
+    if (ws) { ws.close(); ws = null; }
+    pane.style.cssText = 'flex:1;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--muted)';
+    pane.innerHTML = '<span style="font-size:40px">⬡</span><p style="font-size:14px">Select a session or start a new one</p>';
+    return;
+  }
+  if (mainTab === 'terminal') {
+    openTerminal(s);
+  } else {
+    openHistory(s);
+  }
+}
+
+function openTerminal(s) {
+  const pane = document.getElementById('terminal-pane');
+  if (pane.dataset.sid === s.id && pane.dataset.tab === 'terminal') return;
+  pane.dataset.sid = s.id; pane.dataset.tab = 'terminal';
+  pane.style.cssText = 'flex:1;overflow:hidden';
+  pane.innerHTML = '';
+  const pre = document.createElement('pre');
+  pre.style.cssText = 'padding:12px;font-family:monospace;font-size:13px;color:var(--text);overflow-y:auto;white-space:pre-wrap;word-break:break-all;background:var(--bg);width:100%;height:100%;margin:0';
+  pane.appendChild(pre);
+  if (ws) ws.close();
+  ws = new WebSocket(`ws://localhost:8766/api/sessions/${s.id}/ws`);
+  ws.binaryType = 'arraybuffer';
+  const dec = new TextDecoder();
+  ws.onmessage = e => {
+    pre.textContent += typeof e.data==='string' ? e.data : dec.decode(e.data);
+    pre.scrollTop = pre.scrollHeight;
+  };
+  ws.onerror = () => { pre.textContent += '\n[WebSocket error — session may not support streaming]\n'; };
+}
+
+function openHistory(s) {
+  const pane = document.getElementById('terminal-pane');
+  pane.dataset.sid = s.id; pane.dataset.tab = 'history';
+  pane.style.cssText = 'flex:1;overflow-y:auto;padding:16px;background:var(--bg)';
+  pane.innerHTML = '<p style="color:var(--muted)">Loading…</p>';
+  if (ws) { ws.close(); ws = null; }
+  get(`/api/mem/summaries?project=${encodeURIComponent(s.project)}&limit=20`)
+    .then(data => {
+      if (!data.items || !data.items.length) {
+        pane.innerHTML = `<p style="color:var(--muted)">No history for ${esc(s.project)}</p>`;
+        return;
+      }
+      pane.innerHTML = data.items.map(item =>
+        `<div style="margin-bottom:16px;padding:12px;background:var(--card);border-radius:8px;border:1px solid var(--border)">` +
+        `<div style="font-size:11px;color:var(--muted);margin-bottom:6px">${esc(item.created_at||'')}</div>` +
+        `<div style="font-weight:600;margin-bottom:4px">${esc(item.request||'')}</div>` +
+        (item.completed?`<div style="color:var(--muted);font-size:12px">${esc(item.completed)}</div>`:'') +
+        `</div>`
+      ).join('');
+    }).catch(() => { pane.innerHTML = '<p style="color:var(--muted)">History unavailable</p>'; });
+}
+
+// ── Event delegation — ONE listener per stable container ──────────────────────
+
+// Session list clicks
+document.getElementById('session-list').addEventListener('click', function(e) {
+  const item = e.target.closest('.session-item');
+  if (!item) return;
+  selectedId = item.dataset.id;
+  renderSidebar(); renderTopbar(); renderContent();
+});
+
+// Pending list — approve / deny buttons
+document.getElementById('pending-list').addEventListener('click', async function(e) {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  const id = btn.dataset.id;
+  if (!action || !id) return;
+  const orig = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '…';
+  try {
+    const r = await fetch(`${API}/api/pending/${id}/${action}`, {method:'POST'});
+    if (r.ok || r.status === 204) {
+      btn.textContent = '✓';
+    } else {
+      const body = await r.json().catch(()=>({error:r.status}));
+      btn.textContent = 'ERR';
+      btn.title = body.error || r.status;
+      btn.disabled = false;
+      setTimeout(()=>{ btn.textContent=orig; btn.title=''; }, 3000);
+    }
+  } catch(err) {
+    btn.textContent = 'FAIL';
+    btn.title = String(err);
+    btn.disabled = false;
+    setTimeout(()=>{ btn.textContent=orig; btn.title=''; }, 3000);
+  }
+  await poll();
+});
+
+// Approve All
+document.getElementById('btn-approve-all').addEventListener('click', async function() {
+  this.disabled = true;
+  await post('/api/pending/approve-all');
+  await poll();
+  this.disabled = false;
+});
+
+// Right panel tab switching
+document.getElementById('tab-pending').addEventListener('click', function() {
+  rightTab = 'pending';
+  this.classList.add('active');
+  document.getElementById('tab-config').classList.remove('active');
+  document.getElementById('pending-panel').style.display = 'flex';
+  document.getElementById('config-panel').style.display = 'none';
+});
+document.getElementById('tab-config').addEventListener('click', function() {
+  rightTab = 'config';
+  this.classList.add('active');
+  document.getElementById('tab-pending').classList.remove('active');
+  document.getElementById('pending-panel').style.display = 'none';
+  document.getElementById('config-panel').style.display = 'flex';
+});
+
+// Main tab switching
+document.getElementById('tab-terminal').addEventListener('click', function() {
+  mainTab = 'terminal';
+  this.classList.add('active');
+  document.getElementById('tab-history').classList.remove('active');
+  renderContent();
+});
+document.getElementById('tab-history').addEventListener('click', function() {
+  mainTab = 'history';
+  this.classList.add('active');
+  document.getElementById('tab-terminal').classList.remove('active');
+  renderContent();
+});
+
+// Timeout slider
+document.getElementById('timeout-slider').addEventListener('input', function() {
+  document.getElementById('timeout-val').textContent = this.value + 's';
+});
+document.getElementById('timeout-slider').addEventListener('change', async function() {
+  const r = await post('/api/config', {hookTimeoutSeconds: parseInt(this.value), approveAllActive: config.approveAllActive});
+  // PUT not POST
+  const res = await fetch(API+'/api/config', {
     method:'PUT', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({hookTimeoutSeconds: parseInt(val), approveAllActive: config.approveAllActive})
+    body: JSON.stringify({hookTimeoutSeconds: parseInt(this.value), approveAllActive: config.approveAllActive})
   });
-  config = await r.json();
+  config = await res.json();
   renderConfig();
-}
+});
 
-async function toggleApproveAll() {
+// Toggle approve-all
+document.getElementById('btn-toggle-approve').addEventListener('click', async function() {
   const r = await post('/api/config/toggle-approve-all');
   config = await r.json();
   renderConfig();
-}
+});
 
 // ── Utils ─────────────────────────────────────────────────────────────────────
-
 function esc(s) {
   return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }

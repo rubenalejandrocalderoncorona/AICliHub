@@ -89,9 +89,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         window.makeFirstResponder(webView)
         window.delegate = winDelegate
 
+        // Load the UI HTML directly from disk as a file:// URL.
+        // This avoids WKWebView's same-origin restrictions that block fetch()
+        // from one localhost port to another.
+        let bundleRoot = bundleMacOS.deletingLastPathComponent()
+        let htmlFile = bundleRoot.appendingPathComponent("Resources/web-static/index.html")
         waitForPort(API_PORT) {
-            let url = URL(string: "http://localhost:\(API_PORT)/")!
-            self.webView.load(URLRequest(url: url))
+            self.webView.loadFileURL(htmlFile, allowingReadAccessTo: htmlFile.deletingLastPathComponent())
         }
     }
 
