@@ -4,9 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -40,7 +43,7 @@ func NewHandlers(mgr *session.Manager) *Handlers {
 	return h
 }
 
-func BuildMux(mgr *session.Manager) *http.ServeMux {
+func BuildMux(mgr *session.Manager, staticDir string) *http.ServeMux {
 	h := NewHandlers(mgr)
 	inner := http.NewServeMux()
 
@@ -57,6 +60,12 @@ func BuildMux(mgr *session.Manager) *http.ServeMux {
 	inner.HandleFunc("GET /api/config", h.getConfig)
 	inner.HandleFunc("PUT /api/config", h.putConfig)
 	inner.HandleFunc("POST /api/config/toggle-approve-all", h.toggleApproveAll)
+	inner.HandleFunc("GET /api/mem/{rest...}", h.proxyMem)
+
+	// Serve static web UI if a directory was provided.
+	if staticDir != "" {
+		inner.Handle("/", http.FileServer(http.Dir(staticDir)))
+	}
 
 	// Wrap everything in a CORS middleware so OPTIONS preflights are handled
 	// before the method router sees them.
@@ -199,6 +208,7 @@ func (h *Handlers) listPending(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	timeout := time.Duration(h.loadConfig().HookTimeoutSeconds) * time.Second
 	var out []PendingRequest
 	for _, e := range entries {
 		if e.IsDir() {
@@ -209,18 +219,64 @@ func (h *Handlers) listPending(w http.ResponseWriter, r *http.Request) {
 		if err != nil || fi.Mode()&os.ModeNamedPipe == 0 {
 			continue
 		}
+		pid := e.Name()
+
+		// Skip (and clean up) FIFOs whose dispatcher process is no longer alive.
+		if !processAlive(pid) {
+			os.Remove(path)
+			continue
+		}
+
+		project, prompt := pendingMeta(pid)
 		out = append(out, PendingRequest{
-			ID:       e.Name(),
-			Type:     "permission",
-			Prompt:   "Permission request",
-			FIFOPath: path,
-			ExpiresAt: fi.ModTime().Add(time.Duration(h.loadConfig().HookTimeoutSeconds) * time.Second),
+			ID:        pid,
+			SessionID: project,
+			Type:      "permission",
+			Prompt:    prompt,
+			FIFOPath:  path,
+			ExpiresAt: fi.ModTime().Add(timeout),
 		})
 	}
 	if out == nil {
 		out = []PendingRequest{}
 	}
 	jsonOK(w, out)
+}
+
+// pendingMeta reads the dispatcher process args to extract the project name
+// and the tool/command being requested.
+// The dispatcher is invoked as:
+//   claude-alert-dispatcher.sh permission <tty> <group> <title> <subtitle> <message>
+// where <group> = "claude-perm-<project>" and <message> = the command snippet.
+func pendingMeta(dispatcherPID string) (project, prompt string) {
+	out, err := exec.Command("ps", "-p", dispatcherPID, "-o", "args=").Output()
+	if err != nil {
+		return dispatcherPID, "Permission request"
+	}
+	// ps output may quote args — strip surrounding quotes from each token.
+	raw := strings.TrimSpace(string(out))
+	args := strings.Fields(raw)
+	for i := range args {
+		args[i] = strings.Trim(args[i], `"'`)
+	}
+	for i, a := range args {
+		if strings.Contains(a, "-perm-") {
+			parts := strings.SplitN(a, "-perm-", 2)
+			if len(parts) == 2 {
+				project = strings.Trim(parts[1], `"'`)
+			}
+		}
+		if i == len(args)-1 && project != "" {
+			prompt = a
+		}
+	}
+	if project == "" {
+		project = dispatcherPID
+	}
+	if prompt == "" {
+		prompt = "Permission request"
+	}
+	return project, prompt
 }
 
 func (h *Handlers) approvePending(w http.ResponseWriter, r *http.Request) {
@@ -253,20 +309,49 @@ func (h *Handlers) approveAllPending(w http.ResponseWriter, r *http.Request) {
 }
 
 func writeToFIFO(id, value string) error {
-	// Sanitize: id must be all digits (it's a PID)
 	for _, c := range id {
 		if c < '0' || c > '9' {
 			return fmt.Errorf("invalid pending id")
 		}
 	}
 	path := homePath(filepath.Join(pendingDir, id))
-	f, err := os.OpenFile(path, os.O_WRONLY, os.ModeNamedPipe)
-	if err != nil {
-		return fmt.Errorf("open fifo: %w", err)
+
+	// Verify the dispatcher is still alive before trying to write.
+	if !processAlive(id) {
+		return fmt.Errorf("dispatcher process %s is no longer running", id)
 	}
-	defer f.Close()
-	_, err = fmt.Fprintln(f, value)
-	return err
+
+	// The dispatcher's `cat "$FIFO"` holds the read end open, so a blocking
+	// open returns immediately. We use a short deadline via a goroutine to
+	// avoid hanging if the reader disappears between the check and the open.
+	type result struct {
+		f   *os.File
+		err error
+	}
+	ch := make(chan result, 1)
+	go func() {
+		f, err := os.OpenFile(path, os.O_WRONLY, os.ModeNamedPipe)
+		ch <- result{f, err}
+	}()
+
+	select {
+	case r := <-ch:
+		if r.err != nil {
+			return fmt.Errorf("open fifo: %w", r.err)
+		}
+		defer r.f.Close()
+		_, err := fmt.Fprintln(r.f, value)
+		return err
+	case <-time.After(3 * time.Second):
+		return fmt.Errorf("timeout opening fifo (reader may have exited)")
+	}
+}
+
+// processAlive returns true if a process with the given numeric PID string exists.
+func processAlive(pid string) bool {
+	out, err := exec.Command("kill", "-0", pid).Output()
+	_ = out
+	return err == nil
 }
 
 // ── Config ─────────────────────────────────────────────────────────────────
@@ -307,6 +392,29 @@ func (h *Handlers) toggleApproveAll(w http.ResponseWriter, r *http.Request) {
 	cfg := h.loadConfig()
 	cfg.ApproveAllActive = fileExists(flag)
 	jsonOK(w, cfg)
+}
+
+// ── Mem viewer proxy ───────────────────────────────────────────────────────
+
+const memViewerPort = "37777"
+
+// proxyMem forwards GET /api/mem/{path}?{query} → http://localhost:37777/api/{path}?{query}
+// This lets the web UI (served on a different port) reach the mem viewer without CORS issues.
+func (h *Handlers) proxyMem(w http.ResponseWriter, r *http.Request) {
+	rest := r.PathValue("rest")
+	target := "http://localhost:" + memViewerPort + "/api/" + rest
+	if r.URL.RawQuery != "" {
+		target += "?" + r.URL.RawQuery
+	}
+	resp, err := http.Get(target)
+	if err != nil {
+		errJSON(w, "mem viewer unavailable: "+err.Error(), http.StatusBadGateway)
+		return
+	}
+	defer resp.Body.Close()
+	w.Header().Set("Content-Type", resp.Header.Get("Content-Type"))
+	w.WriteHeader(resp.StatusCode)
+	io.Copy(w, resp.Body)
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────

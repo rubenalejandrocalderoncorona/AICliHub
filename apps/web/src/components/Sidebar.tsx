@@ -1,19 +1,19 @@
 "use client";
 
-import { Session } from "@/lib/api";
+import { Session, PendingRequest } from "@/lib/api";
 
 const toolColors: Record<string, string> = {
-  claude: "var(--hub-claude)",
-  gemini: "var(--hub-gemini)",
-  codex:  "var(--hub-codex)",
-  aider:  "var(--hub-aider)",
+  claude:  "var(--hub-claude)",
+  gemini:  "var(--hub-gemini)",
+  codex:   "var(--hub-codex)",
+  aider:   "var(--hub-aider)",
 };
 
 const toolEmoji: Record<string, string> = {
-  claude: "◆",
-  gemini: "✦",
-  codex:  "⬡",
-  aider:  "⬟",
+  claude:  "◆",
+  gemini:  "✦",
+  codex:   "⬡",
+  aider:   "⬟",
   generic: "⬤",
 };
 
@@ -22,19 +22,18 @@ function StatusDot({ status }: { status: string }) {
     status === "running" ? "var(--hub-green)" :
     status === "waiting" ? "var(--hub-yellow)" :
     "var(--hub-muted)";
-  return (
-    <span style={{ color, fontSize: 8, lineHeight: 1 }}>●</span>
-  );
+  return <span style={{ color, fontSize: 8, lineHeight: 1 }}>●</span>;
 }
 
 interface Props {
   sessions: Session[];
+  pending: PendingRequest[];
   selected: string | null;
   onSelect: (id: string) => void;
   onNew: () => void;
 }
 
-export function Sidebar({ sessions, selected, onSelect, onNew }: Props) {
+export function Sidebar({ sessions, pending, selected, onSelect, onNew }: Props) {
   return (
     <aside style={{
       width: 240,
@@ -57,24 +56,7 @@ export function Sidebar({ sessions, selected, onSelect, onNew }: Props) {
         <span style={{ fontWeight: 700, fontSize: 15, color: "var(--hub-accent)", letterSpacing: "-0.02em" }}>
           AICliHub
         </span>
-        <button
-          onClick={onNew}
-          title="New session"
-          style={{
-            background: "var(--hub-accent)",
-            border: "none",
-            borderRadius: 6,
-            color: "#fff",
-            fontSize: 16,
-            width: 26,
-            height: 26,
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            lineHeight: 1,
-          }}
-        >+</button>
+        <button onClick={onNew} title="New session" style={newBtnStyle}>+</button>
       </div>
 
       {/* Session list */}
@@ -86,6 +68,10 @@ export function Sidebar({ sessions, selected, onSelect, onNew }: Props) {
         ) : sessions.map(s => {
           const isSelected = s.id === selected;
           const color = toolColors[s.tool] ?? "var(--hub-muted)";
+          // Count pending requests that belong to this session by project name
+          const sessionPending = pending.filter(p => p.session_id === s.project);
+          const pendingCount = sessionPending.length;
+
           return (
             <button
               key={s.id}
@@ -98,7 +84,7 @@ export function Sidebar({ sessions, selected, onSelect, onNew }: Props) {
                 padding: "9px 14px",
                 background: isSelected ? "var(--hub-card)" : "transparent",
                 border: "none",
-                borderLeft: isSelected ? `2px solid var(--hub-accent)` : "2px solid transparent",
+                borderLeft: isSelected ? "2px solid var(--hub-accent)" : "2px solid transparent",
                 cursor: "pointer",
                 textAlign: "left",
               }}
@@ -108,7 +94,7 @@ export function Sidebar({ sessions, selected, onSelect, onNew }: Props) {
               </span>
               <div style={{ flex: 1, overflow: "hidden" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-                  <StatusDot status={s.status} />
+                  <StatusDot status={pendingCount > 0 ? "waiting" : s.status} />
                   <span style={{
                     fontSize: 13,
                     fontWeight: 600,
@@ -116,9 +102,24 @@ export function Sidebar({ sessions, selected, onSelect, onNew }: Props) {
                     whiteSpace: "nowrap",
                     overflow: "hidden",
                     textOverflow: "ellipsis",
+                    flex: 1,
                   }}>
                     {s.project}
                   </span>
+                  {pendingCount > 0 && (
+                    <span style={{
+                      background: "var(--hub-yellow)",
+                      color: "#000",
+                      borderRadius: 999,
+                      fontSize: 10,
+                      fontWeight: 800,
+                      padding: "1px 5px",
+                      lineHeight: 1.4,
+                      flexShrink: 0,
+                    }}>
+                      {pendingCount}
+                    </span>
+                  )}
                 </div>
                 <div style={{ fontSize: 11, color: "var(--hub-muted)", marginTop: 1 }}>
                   {s.tool} · pid {s.pid}
@@ -131,3 +132,18 @@ export function Sidebar({ sessions, selected, onSelect, onNew }: Props) {
     </aside>
   );
 }
+
+const newBtnStyle: React.CSSProperties = {
+  background: "var(--hub-accent)",
+  border: "none",
+  borderRadius: 6,
+  color: "#fff",
+  fontSize: 16,
+  width: 26,
+  height: 26,
+  cursor: "pointer",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  lineHeight: 1,
+};

@@ -1,4 +1,4 @@
-const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8766";
+const BASE = "http://localhost:8766"
 
 export type ToolStatus = "running" | "waiting" | "stopped";
 
@@ -26,6 +26,38 @@ export interface PendingRequest {
 export interface HubConfig {
   hookTimeoutSeconds: number;
   approveAllActive: boolean;
+}
+
+export interface MemPrompt {
+  id: number;
+  content_session_id: string;
+  project: string;
+  platform_source: string;
+  prompt_number: number;
+  prompt_text: string;
+  created_at: string;
+  created_at_epoch: number;
+}
+
+export interface MemSummary {
+  id: number;
+  session_id: string;
+  platform_source: string;
+  request: string;
+  investigated: string;
+  learned: string;
+  completed: string;
+  next_steps: string;
+  project: string;
+  created_at: string;
+  created_at_epoch: number;
+}
+
+export interface MemListResponse<T> {
+  items: T[];
+  hasMore: boolean;
+  offset: number;
+  limit: number;
 }
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
@@ -63,6 +95,12 @@ export const api = {
       }),
     toggleApproveAll: () => req<HubConfig>("/api/config/toggle-approve-all", { method: "POST" }),
   },
+  mem: {
+    prompts: (project: string, limit: number) =>
+      req<MemListResponse<MemPrompt>>(`/api/mem/prompts?project=${encodeURIComponent(project)}&limit=${limit}`),
+    summaries: (project: string, limit: number) =>
+      req<MemListResponse<MemSummary>>(`/api/mem/summaries?project=${encodeURIComponent(project)}&limit=${limit}`),
+  },
   wsUrl: (sessionId: string) =>
-    `${BASE.replace(/^http/, "ws")}/api/sessions/${sessionId}/ws`,
+    `ws://localhost:8766/api/sessions/${sessionId}/ws`,
 };
